@@ -4,14 +4,19 @@ Editor locale per inserire difetti riproducibili in una traccia audio e confront
 
 ## Avvio
 
-Richiede Node.js 22.18 o successivo e pnpm 10.34.5.
+Avvia Docker Desktop su macOS oppure Docker Engine con il plugin Compose su Linux. Dalla radice del repository esegui:
 
 ```sh
-pnpm install
-pnpm dev
+docker compose up --build -d --wait
 ```
 
-Apri [127.0.0.1:5174](http://127.0.0.1:5174). Il server è vincolato a loopback. Il browser decodifica ed elabora l’audio sul Mac.
+Apri [127.0.0.1:5174](http://127.0.0.1:5174). L’immagine installa le dipendenze e compila l’interfaccia durante la build. Il container serve l’editor su loopback. Il browser decodifica ed elabora l’audio in memoria, quindi i file importati e i progetti non vengono inviati al container.
+
+```sh
+docker compose ps
+docker compose logs editor
+docker compose down
+```
 
 ## Modifica e ascolto
 
@@ -32,11 +37,8 @@ Usa **Spazio** per la riproduzione, **⌘/Ctrl+Z** per annullare, **⌘/Ctrl+Mai
 ## Verifica
 
 ```sh
-pnpm run typecheck
-pnpm test
-pnpm exec playwright install chromium
-pnpm run test:e2e
-pnpm run build
+docker compose up --build -d --wait
+docker compose run --build --rm test
 ```
 
-I test unitari lavorano su segnali sintetici e verificano i 13 difetti, la composizione delle sovrapposizioni e la struttura del WAV. Il test Chromium importa un WAV sintetico, modifica la timeline e verifica il file esportato. Il motore DSP gira su CPU.
+La build esegue il controllo TypeScript e i test unitari. Il container di test esegue Chromium contro la stessa immagine che serve l’editor. I test unitari lavorano su segnali sintetici e verificano i 13 difetti, la composizione delle sovrapposizioni e la struttura del WAV. Il test Chromium importa un WAV sintetico, modifica la timeline e verifica il file esportato. Il motore DSP gira su CPU.

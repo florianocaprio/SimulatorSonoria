@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!package.json
+!pnpm-lock.yaml
+!index.html
+!tsconfig.json
+!playwright.config.ts
+!src/
+!src/**/
+!src/**/*.ts
+!src/**/*.tsx
+!src/**/*.css
+!tests/
+!tests/*.ts

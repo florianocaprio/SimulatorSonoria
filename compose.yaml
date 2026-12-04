@@ -1,0 +1,34 @@
+name: simulator-sonoria
+
+services:
+  editor:
+    image: simulator-sonoria:local
+    build:
+      context: .
+      target: runtime
+    ports:
+      - "127.0.0.1:5174:8080"
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+  test:
+    profiles: [test]
+    image: simulator-sonoria:test
+    build:
+      context: .
+      target: test
+    depends_on:
+      editor:
+        condition: service_healthy
+    # Chromium uses the editor's loopback as a secure context for Web Audio and Web Crypto.
+    network_mode: "service:editor"
+    environment:
+      SIMULATOR_BASE_URL: http://127.0.0.1:8080
+    init: true
+    shm_size: 256mb
